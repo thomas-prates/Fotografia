@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Envie suas fotos</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        #preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        #preview img {
+            max-width: 150px;
+            max-height: 150px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<header>
+    <h1>Prates Fotografia</h1>
+    <nav>
+        <ul>
+            <li><a href="index.html">Página inicial</a></li>
+            <li><a href="escolhaFotos.html" rel="next" target="_self">Polaroid</a></li>
+            <li><a href="contato.html" rel="next" target="_self">Contato</a></li>
+            <li><a href="sobreNos.html">Sobre nós</a></li>
+        </ul>
+    </nav>
+    <hr>
+</header>
+
+<body>
+    <h1>Polaroid</h1>
+    <form>
+        <fieldset>
+            <legend>Modelo</legend>
+            <label for="modeloComum">Comum</label><input id="modeloComum" type="checkbox" value="comum">
+            <label for="modeloMagnetica">Magnética</label><input id="modeloMagnetica" type="checkbox" value="magnetica">
+        </fieldset>
+    </form>  
+
+    <h1>Envie Suas Fotos</h1>
+    <form id="uploadForm" method="post" enctype="multipart/form-data">
+        <label for="fotos">Escolha suas fotos:</label>
+        <input type="file" id="fotos" name="fotos[]" accept="image/*" multiple required onchange="mostrarPreviews(event)">
+        
+        <div id="preview">
+            <!-- Pré-visualizações das imagens aparecerão aqui -->
+        </div>
+        
+        <button type="submit">Enviar Fotos</button>
+    </form>
+
+    <script>
+        function mostrarPreviews(event) {
+            const previewDiv = document.getElementById('preview');
+            previewDiv.innerHTML = ''; // Limpa prévias anteriores
+
+            const arquivos = event.target.files; // Lista de arquivos selecionados
+            if (arquivos.length > 0) {
+                Array.from(arquivos).forEach(arquivo => {
+                    if (arquivo.type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = URL.createObjectURL(arquivo);
+                        img.alt = arquivo.name;
+                        previewDiv.appendChild(img);
+                    }
+                });
+            }
+        }
+
+        const form = document.getElementById('uploadForm');
+        const endpoint = 'https://seuservidor.com/upload'; // Substitua pelo seu endpoint
+    
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault(); // Impede o envio padrão do formulário
+
+            const arquivos = document.getElementById('fotos').files; // Obtém os arquivos
+            const formData = new FormData();
+
+            // Adiciona os arquivos ao FormData
+            Array.from(arquivos).forEach((arquivo, index) => {
+                formData.append(`foto${index + 1}`, arquivo);
+            });
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (response.ok) {
+                    alert('Imagens enviadas com sucesso!');
+                } else {
+                    alert('Erro ao enviar imagens.');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Falha ao se conectar ao servidor.');
+            }
+        });
+    </script>
+</body>
+
+<footer>
+    <hr>
+    <p>&copy; 2024 Prates Fotografia. Todos os direitos reservados.</p>
+    <p>Contato: lucasprates84@gmail.com | Telefone: (00) 1234-5678</p>
+    <nav>
+        <a href="index.html">Página inicial</a> |
+        <a href="contato.html">Contato</a> |
+        <a href="sobreNos.html">Sobre nós</a> 
+    </nav>
+</footer>
+</html>
